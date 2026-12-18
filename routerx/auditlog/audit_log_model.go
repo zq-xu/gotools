@@ -1,8 +1,11 @@
 package auditlog
 
 import (
+	"strconv"
+
 	"github.com/gin-gonic/gin"
 
+	"github.com/zq-xu/gotools/routerx/auth"
 	"github.com/zq-xu/gotools/storex"
 )
 
@@ -33,18 +36,17 @@ func (al *ModelAuditLog) TableName() string {
 	return ModelAuditLogTableName
 }
 
+// NewModelAuditLog builds the log row for the current request. The operator is
+// taken from the auth middleware claims, which are still available after
+// ctx.Next(); unauthenticated requests (login, health checks) leave them empty.
 func NewModelAuditLog(ctx *gin.Context, reqBody []byte, msg []byte) *ModelAuditLog {
-	// id := ctx.GetString(auth.AuthUserIDToken)
-	// idInt64, _ := strconv.ParseInt(id, 10, 64)
-
-	// name := ctx.GetString(auth.AuthUserNameToken)
-	// alias := ctx.GetString(auth.AuthUserUsernameToken)
+	idInt64, _ := strconv.ParseInt(ctx.GetString(auth.AuthAccountIDToken), 10, 64)
 
 	return &ModelAuditLog{
-		Model: storex.GenerateModel(),
-		// UserID:     idInt64,
-		// UserName:   name,
-		// UserAlias:  alias,
+		Model:      storex.GenerateModel(),
+		UserID:     idInt64,
+		UserName:   ctx.GetString(auth.AuthAccountNameToken),
+		UserAlias:  ctx.GetString(auth.AuthAccountUsernameToken),
 		Method:     ctx.Request.Method,
 		Url:        ctx.Request.URL.Path,
 		ClientIP:   ctx.ClientIP(),
