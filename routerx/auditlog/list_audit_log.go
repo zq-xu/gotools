@@ -12,10 +12,17 @@ import (
 	"github.com/zq-xu/gotools/utilsx"
 )
 
+// UserOfAuditLog is the operator recorded on the log row.
+type UserOfAuditLog struct {
+	ID       int64  `json:"id"`
+	Name     string `json:"name"`
+	Username string `json:"username"`
+}
+
 type ResponseOfAuditLog struct {
 	typesx.ModelResponse `json:",inline"`
 
-	// User auth.ResponseOfUserInfo `json:"user"`
+	User UserOfAuditLog `json:"user"`
 
 	ClientIP   string `json:"client_ip"`
 	Url        string `json:"url"`
@@ -66,6 +73,8 @@ func transObjToResp(listObj []ModelAuditLog) ([]interface{}, errorx.ErrorInfo) {
 		if err != nil {
 			return nil, errorx.NewError(http.StatusBadRequest, "failed to copy", err)
 		}
+
+		r.User = UserOfAuditLog{ID: v.UserID, Name: v.UserName, Username: v.UserAlias}
 
 		items = append(items, r)
 	}
